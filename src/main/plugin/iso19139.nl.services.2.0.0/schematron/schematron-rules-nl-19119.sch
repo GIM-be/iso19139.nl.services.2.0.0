@@ -268,7 +268,7 @@
 			</sch:report>
 
 		<!-- INSPIRE in combi met SDS interop INSPIRE -->
-			<sch:assert id="Rol_organisatie_SDSISO_nr_379" etf_name="Rol organisatie SDS (ISO nr. 379)" test="not($conformity_Spec_Title_SDS_Interop) or ($conformity_Spec_Title_SDS_Interop and contains($responsibleParty_Role, 'custodian'))">Rol organisatie (ISO nr. 379) ontbreekt of heeft een verkeerde waarde, voor INSPIRE interoperable SDS in ieder geval de rol beheerder opnemen</sch:assert>
+			<sch:assert id="Rol_organisatie_SDSISO_nr_379" etf_name="Rol organisatie SDS (ISO nr. 379)" test="not($conformity_Spec_Title_SDS_Interop) or ($conformity_Spec_Title_SDS_Interop and $responsibleParty_Role_custodian)">Rol organisatie (ISO nr. 379) ontbreekt of heeft een verkeerde waarde, voor INSPIRE interoperable SDS in ieder geval de rol beheerder opnemen</sch:assert>
 			<sch:assert id="Rol_organisatie_SDS_harmoISO_nr_379" etf_name="Rol organisatie SDS harmonised (ISO nr. 379)" test="not($conformity_Spec_Title_SDS_Harmo) or ($conformity_Spec_Title_SDS_Harmo and $responsibleParty_Role_custodian)">Rol organisatie (ISO nr. 379) ontbreekt of heeft een verkeerde waarde, voor INSPIRE harmonised SDS in ieder geval de rol beheerder opnemen</sch:assert>
 			<sch:report id="Rol_organisatie_SDSISO_nr_379_info" etf_name="Rol organisatie SDS (ISO nr. 379) info" test="$conformity_Spec_Title_SDS_Interop">Rol verantwoordelijke organisatie (ISO nr. 379): <sch:value-of select="$conformity_Spec_Title_SDS_Interop"/>
 			</sch:report>
