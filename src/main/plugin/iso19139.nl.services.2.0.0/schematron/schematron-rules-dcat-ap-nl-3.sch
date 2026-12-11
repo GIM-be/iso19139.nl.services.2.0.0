@@ -84,19 +84,19 @@
     </sch:rule>
 
     <sch:rule context="//gmd:MD_Metadata/gmd:identificationInfo/*/gmd:pointOfContact[1]/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:address/gmd:CI_Address/gmd:electronicMailAddress">
-      <sch:let name="email" value="gco:CharacterString"/>
+      <sch:let name="email" value="normalize-space((gco:CharacterString|gmx:Anchor)[1])"/>
 
-      <sch:let name="isValidEmail" value="xslutil:isValidEmail($email)" />
+      <sch:let name="isValidEmail" value="$email = '' or xslutil:isValidEmail($email)" />
 
-      <sch:assert test="$isValidEmail = true()">E-mail van de verantwoordelijke organisatie van de service ontbreekt of is ongeldig</sch:assert>
+      <sch:assert id="dcat-ap-nl-contact-email" test="$isValidEmail = true()">E-mail van de verantwoordelijke organisatie van de service ontbreekt of is ongeldig</sch:assert>
     </sch:rule>
 
     <sch:rule context="//gmd:MD_Metadata/gmd:identificationInfo/*/gmd:pointOfContact[1]/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact/gmd:onlineResource/gmd:CI_OnlineResource/gmd:linkage">
-      <sch:let name="url" value="gmd:URL"/>
+      <sch:let name="url" value="normalize-space((gmd:URL|gmx:Anchor|gco:CharacterString)[1])"/>
 
-      <sch:let name="isValidUrl" value="($url = '') or starts-with(lower-case($url), 'http://') or starts-with(lower-case($url), 'https://')" />
+      <sch:let name="isValidUrl" value="$url = '' or matches($url, '^https?://[^\s]+$', 'i')" />
 
-      <sch:assert test="$isValidUrl = true()">Verantwoordelijke organisatie bron resource URL is ongeldig</sch:assert>
+      <sch:assert id="dcat-ap-nl-contact-url" test="$isValidUrl = true()">Verantwoordelijke organisatie bron resource URL is ongeldig</sch:assert>
     </sch:rule>
 
     <sch:rule context="//gmd:MD_Metadata/gmd:identificationInfo/srv:SV_ServiceIdentification">
@@ -112,6 +112,11 @@
       <!-- Service contact present -->
       <sch:let name="hasContact" value="count(gmd:pointOfContact) > 0"/>
       <sch:assert test="$hasContact = true()">Informatie die nodig is om contact op te nemen met de verantwoordelijke persoon of organisatie ontbreekt</sch:assert>
+      <sch:let name="firstContact" value="gmd:pointOfContact[1]/gmd:CI_ResponsibleParty/gmd:contactInfo/gmd:CI_Contact"/>
+      <sch:let name="contactEmails" value="$firstContact/gmd:address/gmd:CI_Address/gmd:electronicMailAddress/(gco:CharacterString|gmx:Anchor)[normalize-space(.) != '']"/>
+      <sch:let name="contactUrls" value="$firstContact/gmd:onlineResource/gmd:CI_OnlineResource/gmd:linkage/(gmd:URL|gmx:Anchor|gco:CharacterString)[normalize-space(.) != '']"/>
+      <sch:let name="hasValidContactChannel" value="(some $email in $contactEmails satisfies xslutil:isValidEmail(normalize-space($email))) or (some $url in $contactUrls satisfies matches(normalize-space($url), '^https?://[^\s]+$', 'i'))"/>
+      <sch:assert id="dcat-ap-nl-contact-channel" test="$hasValidContactChannel">Het eerste contactpunt moet een geldig functioneel e-mailadres of een absolute HTTP(S)-URL bevatten</sch:assert>
     </sch:rule>
 
     <sch:rule context="//gmd:MD_Metadata">
