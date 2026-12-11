@@ -30,35 +30,18 @@
     <xsl:variable name="euLicenses"
                   select="document('../../iso19139.nl.geografie.2.0.0/formatter/dcat-ap-nl-3/vocabularies/licences-skos.rdf')"/>
 
-    <xsl:variable name="licenses">
-      <xsl:for-each select="$resourceConstraints/*/gmd:otherConstraints">
+    <xsl:variable name="licenseUris"
+                  select="$resourceConstraints/*/gmd:otherConstraints/
+                          (gmx:Anchor/@xlink:href | gco:CharacterString)
+                          [matches(normalize-space(.), '^https?://[^\s]+$', 'i')]"/>
 
-        <xsl:variable name="httpUriInAnchorOrText"
-          select="(gmx:Anchor/@xlink:href[starts-with(., 'http')]
-          |gco:CharacterString[starts-with(., 'http')])[1]"/>
-
-
-        <xsl:if test="$httpUriInAnchorOrText != ''">
-          <xsl:variable name="licenseUriWithoutHttp"
-            select="replace($httpUriInAnchorOrText,'https?://','')"/>
-
-          <xsl:variable name="euDcatLicense"
-            select="$euLicenses/rdf:RDF/skos:Concept[
-            matches(skos:exactMatch/@rdf:resource,
-            concat('https?://', $licenseUriWithoutHttp, '/?'))
-            or matches(@rdf:about,
-            concat('https?://', $licenseUriWithoutHttp, '/?'))]"/>
-
-          <xsl:if test="count($euDcatLicense) = 1">
-            <xsl:if test="string($euDcatLicense/skos:prefLabel[@xml:lang = 'nl'])"><xsl:value-of select="$euDcatLicense/skos:prefLabel[@xml:lang = 'nl']" /></xsl:if>
-          </xsl:if>
-        </xsl:if>
-
-      </xsl:for-each>
-
-    </xsl:variable>
-
-    <xsl:value-of select="normalize-space($licenses) != ''" />
+    <xsl:value-of select="some $licenseUri in $licenseUris satisfies
+                          exists($euLicenses/rdf:RDF/skos:Concept[
+                            (skos:exactMatch/@rdf:resource | @rdf:about)[
+                              replace(lower-case(normalize-space(.)), '^https?://|/+$', '') =
+                              replace(lower-case(normalize-space($licenseUri)), '^https?://|/+$', '')
+                            ]
+                          ])" />
   </xsl:function>
 
   <sch:pattern>
@@ -107,7 +90,7 @@
       <sch:assert test="gmd:abstract">Omschrijving van de inhoud van de service ontbreekt</sch:assert>
 
       <!-- License -->
-      <sch:assert test="geonet:isValidLicense(gmd:resourceConstraints)">Een geldige Creative Commons-licentie voor Overige beperkingen / (Juridische) toegangs restricties is vereist. Zie https://definities.geostandaarden.nl/dcat-ap-nl/nl/</sch:assert>
+      <sch:assert id="dcat-ap-nl-license" test="geonet:isValidLicense(gmd:resourceConstraints)">Een URI uit de officiële DCAT-AP-NL-waardelijst Licenties, inclusief Niet-Open, is vereist. Zie https://definities.geostandaarden.nl/dcat-ap-nl/id/waardelijst/licenties</sch:assert>
 
       <!-- Service contact present -->
       <sch:let name="hasContact" value="count(gmd:pointOfContact) > 0"/>
